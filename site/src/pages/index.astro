@@ -235,42 +235,4 @@ const jsonld = {
   </div>
 
   <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)} />
-
-  <script>
-    const root = document.documentElement;
-    const btn = document.querySelector('[data-theme-toggle]');
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    const current = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
-    const update = () => {
-      const dark = current() === 'dark';
-      if (btn) {
-        btn.setAttribute('aria-pressed', String(dark));
-        btn.setAttribute('aria-label', dark ? 'ライトテーマに切り替える' : 'ダークテーマに切り替える');
-      }
-    };
-    if (btn) {
-      btn.addEventListener('click', () => {
-        root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
-        try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
-        update();
-      });
-    }
-    mq.addEventListener('change', update);
-    update();
-
-    const links = Array.from(document.querySelectorAll('[data-nav]'));
-    const map = new Map(links.map((a) => [a.dataset.nav, a]));
-    const sections = Array.from(document.querySelectorAll('main section[id]'));
-    if ('IntersectionObserver' in window && sections.length) {
-      const io = new IntersectionObserver((entries) => {
-        for (const e of entries) {
-          if (!e.isIntersecting) continue;
-          links.forEach((a) => a.removeAttribute('aria-current'));
-          const link = map.get(e.target.id);
-          if (link) link.setAttribute('aria-current', 'true');
-        }
-      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
-      sections.forEach((s) => io.observe(s));
-    }
-  </script>
 </Base>

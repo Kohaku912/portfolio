@@ -8,6 +8,6 @@ export default defineConfig({
   site: 'https://kohaku912.github.io',
   base: isPreview ? '/portfolio/preview' : '/portfolio',
   outDir: './dist',
-  build: { assets: '_astro', inlineStylesheets: 'always' },
+  build: { assets: '_astro', inlineStylesheets: 'never' },
   compressHTML: true,
 });

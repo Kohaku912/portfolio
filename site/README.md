@@ -46,7 +46,8 @@ so it does not compete with the live page in search.
 
 ## Notes
 
-- No web fonts, no external CSS. System fonts only.
-- Light theme by default; the toggle stores the choice in `localStorage`.
-- Lighthouse (light and dark): Accessibility 100, Best Practices 100, SEO 100.
+- No web fonts, no third-party CSS.
+- The theme follows `prefers-color-scheme` (there is no manual toggle).
+- `index.html` is about 12.9 KB. The CSS is a separate, cacheable file in `_astro/`.
+- Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
 - `prefers-reduced-motion`, skip link, 44px targets, and print styles are included.
