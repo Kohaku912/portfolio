@@ -1,10 +1,12 @@
 import { defineConfig } from 'astro/config';
 
-// Preview build: served at /portfolio/preview/.
-// For the final promotion, change base to '/portfolio/' and copy dist/ to the repo root.
+// `BUILD_TARGET=preview` builds for /portfolio/preview/.
+// The default builds for the live root, /portfolio/.
+const isPreview = process.env.BUILD_TARGET === 'preview';
+
 export default defineConfig({
   site: 'https://kohaku912.github.io',
-  base: '/portfolio/preview',
+  base: isPreview ? '/portfolio/preview' : '/portfolio',
   outDir: './dist',
   build: { assets: '_astro', inlineStylesheets: 'auto' },
   compressHTML: true,
