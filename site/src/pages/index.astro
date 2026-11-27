@@ -1,13 +1,16 @@
 ---
 import Base from '../layouts/Base.astro';
+import Rail from '../components/Rail.astro';
+import AegisDiagram from '../components/AegisDiagram.astro';
 
 const works = [
   {
     name: 'TaskFlow API',
     kind: 'Backend',
     repo: 'https://github.com/Kohaku912/taskflow-api',
-    summary: '認証・検索・ページング・データ分離まで作った REST API。FastAPI で設計・実装し、Docker と CI まで整備。',
+    summary: '認証・検索・ページング・ユーザーごとのデータ分離まで作った REST API。FastAPI で設計・実装し、Docker と CI まで整備。',
     chips: ['FastAPI', 'JWT', 'SQLAlchemy', 'pytest', 'Docker'],
+    figure: false,
   },
   {
     name: 'AEGIS',
@@ -15,14 +18,25 @@ const works = [
     repo: 'https://github.com/Kohaku912/AEGIS',
     summary: '6 プロセスを gRPC でつなぐ自律アシスタント。決定論的なポリシーエンジンで副作用を統制。',
     chips: ['Python', 'Rust', 'Kotlin', 'TypeScript', 'gRPC'],
+    figure: true,
   },
   {
     name: 'robotarm',
     kind: 'Hardware',
     repo: 'https://github.com/Kohaku912/robotarm',
-    summary: 'LiDAR で物を見つけて運ぶ 6 軸アーム。FreeCAD でパラメトリックに設計し、STL・URDF・図面を生成。',
+    summary: 'LiDAR で物を見つけて運ぶ 6 軸アーム。FreeCAD でパラメトリックに設計し、パラメータ表から STL・URDF・図面を生成。',
     chips: ['Python', 'FreeCAD', 'URDF', 'PyBullet'],
+    figure: false,
   },
+];
+
+const also = [
+  { name: 'まなとも', label: '学習アプリ · 優秀賞', href: 'https://ai-friend-theta.vercel.app/' },
+  { name: 'RealNote', label: 'ちぎれるメモ帳 · 優秀賞', href: 'https://github.com/Kohaku912/RealNote' },
+  { name: 'ratelimit', label: 'C17 レートリミッタ', href: 'https://github.com/Kohaku912/ratelimit' },
+  { name: 'earthquake_notify', label: '地震情報の Nextcloud アプリ', href: 'https://github.com/Kohaku912/earthquake_notify' },
+  { name: 'JARVIS', label: '音声アシスタント', href: 'https://github.com/Kohaku912/JARVIS' },
+  { name: 'MyMuseum', label: '3D ミュージアム', href: 'https://github.com/Kohaku912/MyMuseum' },
 ];
 
 const skills = [
@@ -36,16 +50,8 @@ const skills = [
 ];
 
 const experience = [
-  {
-    when: '2026',
-    title: '業務委託 · 約1か月',
-    body: '求人サイトの改修を PHP / Laravel でフルスタックに担当。',
-  },
-  {
-    when: '2025',
-    title: 'インターン · 約2週間',
-    body: 'Unity で 3D 見学アプリの開発。機能実装とバグ修正を担当。',
-  },
+  { when: '2026', title: '業務委託 · 約1か月', body: '求人サイトの改修を PHP / Laravel でフルスタックに担当。' },
+  { when: '2025', title: 'インターン · 約2週間', body: 'Unity で 3D 見学アプリの開発。機能実装とバグ修正を担当。' },
 ];
 
 const awards = [
@@ -55,25 +61,30 @@ const awards = [
   { when: '2025.08', title: 'AtCoder 水色（Rating 1249）', work: '', href: 'https://atcoder.jp/users/tatuki912' },
   { when: '2025.03', title: 'ZEN Study 動くWebアプリコンテスト 2024 冬 ラムダ技術部特別賞', work: 'SpeedyFingers', href: 'https://progedu.github.io/webappcontest/2024/winter/entry/result.html' },
 ];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Kohaku',
+    alternateName: '琥珀',
+    email: 'k3320138@gmail.com',
+    url: 'https://kohaku912.github.io/portfolio/',
+    sameAs: ['https://github.com/Kohaku912', 'https://atcoder.jp/users/tatuki912'],
+    knowsAbout: ['Python', 'C', 'TypeScript', 'Kotlin', 'gRPC', 'Docker', 'LiDAR'],
+  },
+};
 ---
 
 <Base
   title="Kohaku — Backend / Systems / Hardware"
   description="サーバーサイド、低レイヤ、ハードウェア制御。設計・実装・テストを自分で書くエンジニアのポートフォリオ。"
 >
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="#top">Kohaku <span class="jp">琥珀</span></a>
-      <nav class="nav" aria-label="セクション">
-        <a href="#works">作品</a>
-        <a href="#skills">スキル</a>
-        <a href="#experience">経験</a>
-        <a href="#awards">受賞</a>
-        <a href="#contact">連絡</a>
-      </nav>
-    </header>
+  <div class="shell">
+    <Rail />
 
-    <main id="main">
+    <main class="main" id="main">
       <section id="top" class="hero">
         <p class="eyebrow">Backend · Systems · Hardware</p>
         <h1>Kohaku <span class="jp">琥珀</span></h1>
@@ -81,34 +92,58 @@ const awards = [
           サーバーサイドからハードウェア制御まで、<strong>設計・実装・テストを自分で書く</strong>エンジニア。
         </p>
         <div class="actions">
-          <a class="btn primary" href="#works">作品を見る</a>
+          <a class="btn p" href="#works">作品を見る</a>
           <a class="btn" href="https://github.com/Kohaku912" target="_blank" rel="noopener">GitHub ↗</a>
           <a class="btn" href="#contact">連絡</a>
         </div>
       </section>
 
-      <section id="works">
-        <h2><span class="no">01</span>作品</h2>
+      <section id="works" class="section">
+        <header class="sec-head">
+          <span class="sec-no">01</span>
+          <h2>作品</h2>
+        </header>
 
         {works.map((w) => (
           <article class="work">
-            <div class="work-head">
+            <div class="work-top">
               <h3>{w.name}</h3>
-              <span class="kind">{w.kind}</span>
-              <a class="repo" href={w.repo} target="_blank" rel="noopener">Repository ↗</a>
+              <span class="work-kind">{w.kind}</span>
+              <a class="work-repo" href={w.repo} target="_blank" rel="noopener">Repository ↗</a>
             </div>
-            <p class="summary">{w.summary}</p>
-            <ul class="chips">
-              {w.chips.map((c) => <li>{c}</li>)}
-            </ul>
+            <div class={`work-body${w.figure ? ' with-figure' : ''}`}>
+              <div>
+                <p class="work-summary">{w.summary}</p>
+                <ul class="chips">
+                  {w.chips.map((c) => <li>{c}</li>)}
+                </ul>
+              </div>
+              {w.figure && <AegisDiagram />}
+            </div>
           </article>
         ))}
 
+        <div class="also">
+          <h3>その他</h3>
+          <ul class="also-list">
+            {also.map((a) => (
+              <li>
+                <a href={a.href} target="_blank" rel="noopener">
+                  <strong>{a.name}</strong>
+                  <span>{a.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
       </section>
 
-      <section id="skills">
-        <h2><span class="no">02</span>スキル</h2>
-        <dl class="skills">
+      <section id="skills" class="section">
+        <header class="sec-head">
+          <span class="sec-no">02</span>
+          <h2>スキル</h2>
+        </header>
+        <dl class="skill-list">
           {skills.map((s) => (
             <div>
               <dt>{s.area}</dt>
@@ -118,9 +153,12 @@ const awards = [
         </dl>
       </section>
 
-      <section id="experience">
-        <h2><span class="no">03</span>経験</h2>
-        <p class="lead">実務として納品したもの。企業名は選考時に開示します。</p>
+      <section id="experience" class="section">
+        <header class="sec-head">
+          <span class="sec-no">03</span>
+          <h2>経験</h2>
+          <p class="sec-lead">実務として納品したもの。企業名は選考時に開示します。</p>
+        </header>
         <ol class="timeline">
           {experience.map((e) => (
             <li>
@@ -132,8 +170,11 @@ const awards = [
         </ol>
       </section>
 
-      <section id="awards">
-        <h2><span class="no">04</span>受賞・資格</h2>
+      <section id="awards" class="section">
+        <header class="sec-head">
+          <span class="sec-no">04</span>
+          <h2>受賞・資格</h2>
+        </header>
         <ol class="awards">
           {awards.map((a) => (
             <li>
@@ -148,9 +189,12 @@ const awards = [
         </ol>
       </section>
 
-      <section id="contact">
-        <h2><span class="no">05</span>連絡</h2>
-        <div class="contact">
+      <section id="contact" class="section">
+        <header class="sec-head">
+          <span class="sec-no">05</span>
+          <h2>連絡</h2>
+        </header>
+        <div class="contact-links">
           <a href="mailto:k3320138@gmail.com">
             <span><strong>Email</strong><small>k3320138@gmail.com</small></span>
             <span class="go" aria-hidden="true">↗</span>
@@ -165,12 +209,51 @@ const awards = [
           </a>
         </div>
       </section>
-    </main>
 
-    <footer class="foot">
-      <span>© 2026 Kohaku</span>
-      <a href="https://github.com/Kohaku912/portfolio" target="_blank" rel="noopener">GitHub ↗</a>
-    </footer>
+      <footer class="foot">
+        <span>© 2026 Kohaku</span>
+        <a href="https://github.com/Kohaku912/portfolio" target="_blank" rel="noopener">GitHub ↗</a>
+      </footer>
+    </main>
   </div>
 
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)} />
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.querySelector('[data-theme-toggle]');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const current = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    const update = () => {
+      const dark = current() === 'dark';
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.setAttribute('aria-label', dark ? 'ライトテーマに切り替える' : 'ダークテーマに切り替える');
+      }
+    };
+    if (btn) {
+      btn.addEventListener('click', () => {
+        root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
+        update();
+      });
+    }
+    mq.addEventListener('change', update);
+    update();
+
+    const links = Array.from(document.querySelectorAll('[data-nav]'));
+    const map = new Map(links.map((a) => [a.dataset.nav, a]));
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    if ('IntersectionObserver' in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const link = map.get(e.target.id);
+          if (link) link.setAttribute('aria-current', 'true');
+        }
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      sections.forEach((s) => io.observe(s));
+    }
+  </script>
 </Base>

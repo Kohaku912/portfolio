@@ -1,6 +1,7 @@
 # Portfolio site (Astro)
 
-A single static HTML page for GitHub Pages. No server, no JS, no subresources.
+A single static HTML page for GitHub Pages: the dossier layout (left rail), inline CSS,
+and a small inline script for the theme toggle and section highlight.
 
 Live: <https://kohaku912.github.io/portfolio/>
 
@@ -33,13 +34,15 @@ The preview copy lives in `../preview/` and keeps `robots.txt` as `Disallow: /`.
 ## Structure
 
 - `src/pages/index.astro` — content and sections
-- `src/styles/global.css` — compact design tokens and layout
+- `src/components/Rail.astro` — left rail / mobile header
+- `src/components/AegisDiagram.astro` — inline SVG system diagram
+- `src/styles/global.css` — design tokens and layout
 - `public/` — favicon, OG image, robots, sitemap
 
 ## Notes
 
-- CSS is inlined into the HTML (one request, zero subresources).
-- No JavaScript. The theme follows `prefers-color-scheme`.
-- `index.html` is about 12 KB.
+- CSS is inlined into the HTML: one request, zero subresources.
+- Theme: `prefers-color-scheme` by default, with a manual toggle (stored in `localStorage`).
+- `index.html` is about 22.8 KB (gzip ~7 KB).
 - Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
-- `prefers-reduced-motion`, a skip link, and 46px targets are included.
+- `prefers-reduced-motion`, a skip link, and 44px targets are included.
