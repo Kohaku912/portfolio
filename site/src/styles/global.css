@@ -7,7 +7,6 @@
 :root {
   color-scheme: light;
   --bg: #f5f1e8;
-  --bg-soft: #ece6d9;
   --surface: #fffcf5;
   --ink: #17140f;
   --ink-2: #3d372d;
@@ -30,7 +29,6 @@
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #14120f;
-    --bg-soft: #1b1814;
     --surface: #1d1a16;
     --ink: #f6f1e6;
     --ink-2: #d8d0c1;
@@ -47,7 +45,6 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
   --bg: #14120f;
-  --bg-soft: #1b1814;
   --surface: #1d1a16;
   --ink: #f6f1e6;
   --ink-2: #d8d0c1;
@@ -487,8 +484,6 @@ li { list-style: none; }
 .contact-links strong { display: block; font-size: 1.05rem; }
 .contact-links small { display: block; margin-top: 2px; font: 0.74rem var(--mono); color: var(--muted); }
 .contact-links .go { font: 1.15rem var(--mono); color: var(--accent-strong); }
-
-.contact-note { margin-top: 22px; max-width: 62ch; color: var(--muted); font-size: 0.88rem; }
 
 /* ---------- footer ---------- */
 
