@@ -1159,7 +1159,7 @@ body { overflow: visible; }
 }
 .hero-lead strong { color: #d8b4fe; font-weight: 700; }
 
-/* 5b. 名前の大きさ。v1 の clamp(3rem, 8vw, 6rem) はローマ字併記（Kohaku / Kohaku）
+/* 5b. 名前の大きさ。v1 の clamp(3rem, 8vw, 6rem) はローマ字併記（Kohaku）
    にすると画面幅を超え、左のアイコンと重なり右端が切れていた（実測して縮めた）。 */
 .hero h1 {
   font-size: clamp(1.8rem, 4.4vw, 3.2rem);
