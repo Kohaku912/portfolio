@@ -33,16 +33,19 @@ The preview copy lives in `../preview/` and keeps `robots.txt` as `Disallow: /`.
 
 ## Structure
 
-- `src/pages/index.astro` — content and sections
-- `src/components/Rail.astro` — left rail / mobile header
+- `src/pages/index.astro` — Japanese page (`/`)
+- `src/pages/en/index.astro` — English page (`/en/`)
+- `src/components/Rail.astro` — left rail / mobile header, with the language switch
 - `src/components/AegisDiagram.astro` — inline SVG system diagram
 - `src/styles/global.css` — design tokens and layout
-- `public/` — favicon, OG image, robots, sitemap
+- `public/` — favicon, OG image, robots, sitemap, IndexNow key
 
 ## Notes
 
-- CSS is inlined into the HTML: one request, zero subresources.
+- Bilingual: `/` (ja) and `/en/` (en), with `hreflang` and a header switch.
+- CSS is inlined into each HTML page: one request, zero subresources.
 - Theme: `prefers-color-scheme` by default, with a manual toggle (stored in `localStorage`).
-- `index.html` is about 22.8 KB (gzip ~7 KB).
+- `index.html` is about 23 KB per language (gzip ~7.7 KB).
+- SEO: JSON-LD (ProfilePage/Person), canonical, hreflang, sitemap, robots, IndexNow key.
 - Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
 - `prefers-reduced-motion`, a skip link, and 44px targets are included.

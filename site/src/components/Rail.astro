@@ -1,29 +1,49 @@
 ---
-const nav = [
-  { href: '#works', n: '01', label: '作品' },
-  { href: '#skills', n: '02', label: 'スキル' },
-  { href: '#experience', n: '03', label: '経験' },
-  { href: '#awards', n: '04', label: '受賞' },
-  { href: '#contact', n: '05', label: '連絡' },
-];
+interface Props {
+  lang?: 'ja' | 'en';
+}
+
+const { lang = 'ja' } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const altHref = lang === 'ja' ? `${base}/en/` : `${base}/`;
+const altLabel = lang === 'ja' ? 'EN' : 'JA';
+const navLabel = lang === 'ja' ? 'セクション' : 'Sections';
+
+const nav = lang === 'ja'
+  ? [
+      { href: '#works', n: '01', label: '作品' },
+      { href: '#skills', n: '02', label: 'スキル' },
+      { href: '#experience', n: '03', label: '経験' },
+      { href: '#awards', n: '04', label: '受賞' },
+      { href: '#contact', n: '05', label: '連絡' },
+    ]
+  : [
+      { href: '#works', n: '01', label: 'Works' },
+      { href: '#skills', n: '02', label: 'Skills' },
+      { href: '#experience', n: '03', label: 'Experience' },
+      { href: '#awards', n: '04', label: 'Awards' },
+      { href: '#contact', n: '05', label: 'Contact' },
+    ];
 ---
 
 <aside class="rail">
-  <a class="brand" href="#top" title="Kohaku — トップへ">
+  <a class="brand" href="#top" title={lang === 'ja' ? 'Kohaku — トップへ' : 'Kohaku — top'}>
     <span class="brand-mark" aria-hidden="true"></span>
     <span class="brand-text">
       <span class="brand-name">Kohaku</span>
-      <span class="brand-sub">琥珀 / portfolio</span>
+      <span class="brand-sub">portfolio</span>
     </span>
   </a>
 
   <p class="role">Backend / Systems / Hardware</p>
 
-  <nav class="nav" aria-label="セクション">
+  <nav class="nav" aria-label={navLabel}>
     {nav.map(({ href, n, label }) => (
       <a href={href} data-nav={href.slice(1)}><span class="n">{n}</span>{label}</a>
     ))}
   </nav>
+
+  <a class="lang" href={altHref} hreflang={lang === 'ja' ? 'en' : 'ja'}>{altLabel}</a>
 
   <div class="rail-foot">
     <a class="icon-btn gh" href="https://github.com/Kohaku912" target="_blank" rel="noopener" aria-label="GitHub">
@@ -36,7 +56,7 @@ const nav = [
         <path d="M4 20V11M9.3 20V5M14.7 20v-7M20 20V8" />
       </svg>
     </a>
-    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label="テーマを切り替える" aria-pressed="false">
+    <button class="icon-btn theme-toggle" type="button" data-theme-toggle aria-label={lang === 'ja' ? 'テーマを切り替える' : 'Toggle theme'} aria-pressed="false">
       <svg class="moon" viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
       </svg>

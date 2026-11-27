@@ -1,0 +1,261 @@
+---
+import Base from '../../layouts/Base.astro';
+import Rail from '../../components/Rail.astro';
+import AegisDiagram from '../../components/AegisDiagram.astro';
+
+const works = [
+  {
+    name: 'TaskFlow API',
+    kind: 'Backend',
+    repo: 'https://github.com/Kohaku912/taskflow-api',
+    summary: 'A REST API with authentication, search, pagination, and per-user data isolation. Built with FastAPI, Docker, and CI.',
+    chips: ['FastAPI', 'JWT', 'SQLAlchemy', 'pytest', 'Docker'],
+    figure: false,
+  },
+  {
+    name: 'AEGIS',
+    kind: 'Distributed systems',
+    repo: 'https://github.com/Kohaku912/AEGIS',
+    summary: 'A 6-process autonomous assistant connected over gRPC. A deterministic, non-LLM policy engine gates side effects.',
+    chips: ['Python', 'Rust', 'Kotlin', 'TypeScript', 'gRPC'],
+    figure: true,
+  },
+  {
+    name: 'robotarm',
+    kind: 'Hardware',
+    repo: 'https://github.com/Kohaku912/robotarm',
+    summary: 'A 6-axis arm that finds and moves objects with LiDAR. Parametric design in FreeCAD; STL, URDF, and drawings generated from one parameter table.',
+    chips: ['Python', 'FreeCAD', 'URDF', 'PyBullet'],
+    figure: false,
+  },
+];
+
+const also = [
+  { name: 'Manatomo', label: 'Learning app · Award', href: 'https://ai-friend-theta.vercel.app/' },
+  { name: 'RealNote', label: 'Tear-away notes · Award', href: 'https://github.com/Kohaku912/RealNote' },
+  { name: 'ratelimit', label: 'C17 rate limiter', href: 'https://github.com/Kohaku912/ratelimit' },
+  { name: 'earthquake_notify', label: 'Nextcloud earthquake alerts', href: 'https://github.com/Kohaku912/earthquake_notify' },
+  { name: 'JARVIS', label: 'Voice assistant', href: 'https://github.com/Kohaku912/JARVIS' },
+  { name: 'MyMuseum', label: '3D museum', href: 'https://github.com/Kohaku912/MyMuseum' },
+];
+
+const skills = [
+  { area: 'Backend', body: 'FastAPI / SQLAlchemy / REST / JWT / pytest' },
+  { area: 'Low-level', body: 'C17 / CMake / ASan / UBSan' },
+  { area: 'Distributed', body: 'gRPC / multi-process' },
+  { area: 'Frontend', body: 'TypeScript / React / WebGL' },
+  { area: 'Mobile', body: 'Kotlin / Java / Android' },
+  { area: 'Infra', body: 'Docker / GitHub Actions / Linux' },
+  { area: 'Hardware', body: 'LiDAR / FreeCAD / URDF' },
+];
+
+const experience = [
+  { when: '2026', title: 'Contract · ~1 month', body: 'Full-stack PHP / Laravel work on a job site.' },
+  { when: '2025', title: 'Internship · ~2 weeks', body: 'Unity 3D tour app. Feature work and bug fixes.' },
+];
+
+const awards = [
+  { when: '2025.10', title: '6th Academic Improvement App Contest — Excellence Award', work: 'Manatomo', href: 'https://www.gakuryokuup.com/受賞作品' },
+  { when: '2025.10', title: 'ZEN Study Web Page Contest 2025 Summer — Excellence Award', work: 'RealNote / Kadokawa Dwango Gakuen', href: 'https://progedu.github.io/webappcontest/2025/summer/result/index.html' },
+  { when: '2025.09', title: 'Fundamental Information Technology Engineer Examination — Passed', work: '', href: '' },
+  { when: '2025.08', title: 'AtCoder — Cyan (Rating 1249)', work: '', href: 'https://atcoder.jp/users/tatuki912' },
+  { when: '2025.03', title: 'ZEN Study Web App Contest 2024 Winter — Lambda Engineering Special Award', work: 'SpeedyFingers', href: 'https://progedu.github.io/webappcontest/2024/winter/entry/result.html' },
+];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Kohaku',
+    alternateName: 'Kohaku912',
+    email: 'k3320138@gmail.com',
+    url: 'https://kohaku912.github.io/portfolio/en/',
+    sameAs: ['https://github.com/Kohaku912', 'https://atcoder.jp/users/tatuki912'],
+    knowsAbout: ['Python', 'FastAPI', 'C17', 'Rust', 'Kotlin', 'TypeScript', 'gRPC', 'Docker', 'LiDAR'],
+    description: 'Backend / systems / hardware engineer. Building AEGIS, a 6-process autonomous assistant.',
+  },
+};
+---
+
+<Base
+  title="Kohaku912 — Backend / Systems / Hardware"
+  description="Portfolio of Kohaku912. AEGIS (6 processes, gRPC), TaskFlow API (FastAPI), ratelimit (C17), robotarm (LiDAR). Backend, low-level, and hardware control — designed, built, and tested end to end."
+  lang="en"
+>
+  <div class="shell">
+    <Rail lang="en" />
+
+    <main class="main" id="main">
+      <section id="top" class="hero">
+        <p class="eyebrow">Backend · Systems · Hardware</p>
+        <h1>Kohaku</h1>
+        <p class="lede">
+          I design, build, and test systems — from <strong>backend services to hardware control</strong>.
+        </p>
+        <div class="actions">
+          <a class="btn p" href="#works">View works</a>
+          <a class="btn" href="https://github.com/Kohaku912" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="#contact">Contact</a>
+        </div>
+      </section>
+
+      <section id="works" class="section">
+        <header class="sec-head">
+          <span class="sec-no">01</span>
+          <h2>Works</h2>
+        </header>
+
+        {works.map((w) => (
+          <article class="work">
+            <div class="work-top">
+              <h3>{w.name}</h3>
+              <span class="work-kind">{w.kind}</span>
+              <a class="work-repo" href={w.repo} target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+            <div class={`work-body${w.figure ? ' with-figure' : ''}`}>
+              <div>
+                <p class="work-summary">{w.summary}</p>
+                <ul class="chips">
+                  {w.chips.map((c) => <li>{c}</li>)}
+                </ul>
+              </div>
+              {w.figure && <AegisDiagram />}
+            </div>
+          </article>
+        ))}
+
+        <div class="also">
+          <h3>Also</h3>
+          <ul class="also-list">
+            {also.map((a) => (
+              <li>
+                <a href={a.href} target="_blank" rel="noopener">
+                  <strong>{a.name}</strong>
+                  <span>{a.label}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="skills" class="section">
+        <header class="sec-head">
+          <span class="sec-no">02</span>
+          <h2>Skills</h2>
+        </header>
+        <dl class="skill-list">
+          {skills.map((s) => (
+            <div>
+              <dt>{s.area}</dt>
+              <dd>{s.body}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <section id="experience" class="section">
+        <header class="sec-head">
+          <span class="sec-no">03</span>
+          <h2>Experience</h2>
+          <p class="sec-lead">Delivered professionally. Company names available on request.</p>
+        </header>
+        <ol class="timeline">
+          {experience.map((e) => (
+            <li>
+              <span class="when">{e.when}</span>
+              <h3>{e.title}</h3>
+              <p>{e.body}</p>
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="awards" class="section">
+        <header class="sec-head">
+          <span class="sec-no">04</span>
+          <h2>Awards & Certifications</h2>
+        </header>
+        <ol class="awards">
+          {awards.map((a) => (
+            <li>
+              <span class="when">{a.when}</span>
+              <div>
+                <h3>{a.title}</h3>
+                {a.work && <p>{a.work}</p>}
+              </div>
+              {a.href ? <a href={a.href} target="_blank" rel="noopener">Details ↗</a> : <span />}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="contact" class="section">
+        <header class="sec-head">
+          <span class="sec-no">05</span>
+          <h2>Contact</h2>
+        </header>
+        <div class="contact-links">
+          <a href="mailto:k3320138@gmail.com">
+            <span><strong>Email</strong><small>k3320138@gmail.com</small></span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://github.com/Kohaku912" target="_blank" rel="noopener">
+            <span><strong>GitHub</strong><small>github.com/Kohaku912</small></span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://atcoder.jp/users/tatuki912" target="_blank" rel="noopener">
+            <span><strong>AtCoder</strong><small>atcoder.jp/users/tatuki912</small></span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+      </section>
+
+      <footer class="foot">
+        <span>© 2026 Kohaku</span>
+        <a href="https://github.com/Kohaku912/portfolio" target="_blank" rel="noopener">GitHub ↗</a>
+      </footer>
+    </main>
+  </div>
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)} />
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.querySelector('[data-theme-toggle]');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const current = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    const update = () => {
+      const dark = current() === 'dark';
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
+      }
+    };
+    if (btn) {
+      btn.addEventListener('click', () => {
+        root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
+        update();
+      });
+    }
+    mq.addEventListener('change', update);
+    update();
+
+    const links = Array.from(document.querySelectorAll('[data-nav]'));
+    const map = new Map(links.map((a) => [a.dataset.nav, a]));
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    if ('IntersectionObserver' in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const link = map.get(e.target.id);
+          if (link) link.setAttribute('aria-current', 'true');
+        }
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      sections.forEach((s) => io.observe(s));
+    }
+  </script>
+</Base>

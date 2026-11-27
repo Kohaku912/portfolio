@@ -5,19 +5,22 @@ interface Props {
   title: string;
   description: string;
   noindex?: boolean;
+  lang?: 'ja' | 'en';
 }
 
-const { title, description, noindex = false } = Astro.props;
+const { title, description, noindex = false, lang = 'ja' } = Astro.props;
 const base = import.meta.env.BASE_URL;
 const assetBase = `${base.replace(/\/$/, '')}/`;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
 const ogImage = new URL(`${assetBase}og.png`, Astro.site).href;
+const jaUrl = new URL(assetBase, Astro.site).href;
+const enUrl = new URL(`${assetBase}en/`, Astro.site).href;
 const favicon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="#b45309"/><path d="M21 15v34M21 33.5 39.5 15M21 33.5 41 49" fill="none" stroke="#fffaf0" stroke-width="6.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 const faviconHref = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
 ---
 
 <!doctype html>
-<html lang="ja">
+<html lang={lang}>
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -26,6 +29,9 @@ const faviconHref = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
     <meta name="author" content="Kohaku" />
     <meta name="robots" content={noindex ? 'noindex,nofollow' : 'index,follow'} />
     <link rel="canonical" href={canonical} />
+    <link rel="alternate" hreflang="ja" href={jaUrl} />
+    <link rel="alternate" hreflang="en" href={enUrl} />
+    <link rel="alternate" hreflang="x-default" href={jaUrl} />
     <link rel="icon" href={faviconHref} type="image/svg+xml" />
 
     <meta property="og:type" content="website" />
@@ -34,7 +40,8 @@ const faviconHref = `data:image/svg+xml,${encodeURIComponent(favicon)}`;
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
-    <meta property="og:locale" content="ja_JP" />
+    <meta property="og:locale" content={lang === 'ja' ? 'ja_JP' : 'en_US'} />
+    <meta property="og:locale:alternate" content={lang === 'ja' ? 'en_US' : 'ja_JP'} />
     <meta name="twitter:card" content="summary_large_image" />
 
     <script is:inline>
