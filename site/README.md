@@ -1,6 +1,6 @@
 # Portfolio site (Astro)
 
-Static rebuild of the portfolio. The output is plain HTML/CSS/JS, so it runs on GitHub Pages without a server.
+A single static HTML page for GitHub Pages. No server, no JS, no subresources.
 
 Live: <https://kohaku912.github.io/portfolio/>
 
@@ -23,31 +23,23 @@ Remove-Item Env:BUILD_TARGET
 
 ## Publish
 
-The default build is copied to the repo root:
-
 ```powershell
 npm run build
 Copy-Item .\dist\* ..\ -Recurse -Force
 ```
 
-The repo root needs `.nojekyll` (already committed), otherwise GitHub Pages drops
-`_astro/` because Jekyll ignores directories that start with an underscore.
-
-The preview copy lives in `../preview/` and keeps `robots.txt` as `Disallow: /`
-so it does not compete with the live page in search.
+The preview copy lives in `../preview/` and keeps `robots.txt` as `Disallow: /`.
 
 ## Structure
 
 - `src/pages/index.astro` — content and sections
-- `src/components/Rail.astro` — left rail / mobile header
-- `src/components/AegisDiagram.astro` — inline SVG system diagram
-- `src/styles/global.css` — design tokens and layout
+- `src/styles/global.css` — compact design tokens and layout
 - `public/` — favicon, OG image, robots, sitemap
 
 ## Notes
 
-- No web fonts, no third-party CSS.
-- The theme follows `prefers-color-scheme` (there is no manual toggle).
-- `index.html` is about 12.9 KB. The CSS is a separate, cacheable file in `_astro/`.
+- CSS is inlined into the HTML (one request, zero subresources).
+- No JavaScript. The theme follows `prefers-color-scheme`.
+- `index.html` is about 12 KB.
 - Lighthouse: Accessibility 100, Best Practices 100, SEO 100.
-- `prefers-reduced-motion`, skip link, 44px targets, and print styles are included.
+- `prefers-reduced-motion`, a skip link, and 46px targets are included.
