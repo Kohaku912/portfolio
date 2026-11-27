@@ -1,0 +1,35 @@
+---
+const nodes = [
+  { x: 6, y: 104, w: 92, h: 40, label: 'pc-server', cx: 52, cy: 124 },
+  { x: 28, y: 18, w: 128, h: 40, label: 'browser-server', cx: 92, cy: 38 },
+  { x: 204, y: 18, w: 128, h: 40, label: 'room-server', cx: 268, cy: 38 },
+  { x: 262, y: 104, w: 92, h: 40, label: 'android-server', cx: 308, cy: 124 },
+  { x: 120, y: 240, w: 120, h: 40, label: 'web-ui', cx: 180, cy: 260 },
+];
+---
+
+<figure class="diagram">
+  <svg viewBox="0 0 360 300" role="img" aria-labelledby="aegis-d-title aegis-d-desc">
+    <title id="aegis-d-title">AEGIS の 6 プロセス構成</title>
+    <desc id="aegis-d-desc">ai-server を中心に、pc-server、browser-server、room-server、android-server、web-ui の 6 プロセスが gRPC で接続される。</desc>
+
+    <g style="stroke:var(--line-strong);stroke-width:1.2;fill:none">
+      {nodes.map((n) => <line x1="180" y1="150" x2={n.cx} y2={n.cy} />)}
+    </g>
+
+    <g style="fill:var(--surface);stroke:var(--line-strong);stroke-width:1.2">
+      {nodes.map((n) => <rect x={n.x} y={n.y} width={n.w} height={n.h} rx="6" />)}
+    </g>
+
+    <rect x="120" y="128" width="120" height="44" rx="6" style="fill:var(--accent-soft);stroke:var(--accent);stroke-width:1.6" />
+    <circle cx="180" cy="150" r="3" style="fill:var(--accent)" />
+
+    <g style="font-family:var(--mono);font-size:10px;fill:var(--ink-2);text-anchor:middle">
+      {nodes.map((n) => <text x={n.cx} y={n.cy} dominant-baseline="central">{n.label}</text>)}
+      <text x="180" y="150" dominant-baseline="central" dy="12" style="font-size:9px;fill:var(--accent-strong)">ai-server</text>
+    </g>
+
+    <text x="190" y="134" style="font-family:var(--mono);font-size:8px;fill:var(--muted);letter-spacing:.08em">gRPC</text>
+  </svg>
+  <figcaption>6 processes · gRPC · policy engine</figcaption>
+</figure>

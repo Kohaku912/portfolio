@@ -1,0 +1,327 @@
+---
+import Base from '../layouts/Base.astro';
+import Rail from '../components/Rail.astro';
+import AegisDiagram from '../components/AegisDiagram.astro';
+
+const works = [
+  {
+    no: '01',
+    id: 'taskflow',
+    name: 'TaskFlow API',
+    kind: 'Backend',
+    repo: 'https://github.com/Kohaku912/taskflow-api',
+    summary: '認証・検索・ページング・ユーザーごとのデータ分離まで、サーバーサイドを一通り作った REST API。',
+    problem: 'タスク管理を、認証・検索・ページング・ユーザーごとのデータ分離まで含めて一通り作る。',
+    did: 'FastAPI で REST API を設計・実装。JWT 認証、検索・フィルタ・ソート、ページネーションを実装し、pytest でテストを書いた。Docker（非 root）と GitHub Actions CI を整備。',
+    result: 'テスト 30 件・カバレッジ 97%。Docker と CI が通る状態で公開している。',
+    metrics: [
+      { v: '30', l: 'tests' },
+      { v: '97%', l: 'coverage' },
+      { v: '1', l: 'CI workflow' },
+    ],
+    chips: ['Python', 'FastAPI', 'SQLAlchemy', 'pytest', 'Docker'],
+    figure: false,
+  },
+  {
+    no: '02',
+    id: 'aegis',
+    name: 'AEGIS',
+    kind: 'Distributed systems',
+    repo: 'https://github.com/Kohaku912/AEGIS',
+    summary: 'LLM に依存せず、副作用を統制できる自律アシスタントを、役割ごとに分けた複数プロセスで作る。',
+    problem: 'LLM に依存せず、副作用を統制できる自律型アシスタントを、役割ごとに分けた複数プロセスで作る。',
+    did: '6 プロセス構成を設計。Python / Rust / Kotlin / TypeScript を gRPC で疎結合に接続し、決定論的なポリシーエンジンで副作用を統制。サーバーをまたぐ性質をテストで固定した。',
+    result: 'Python 533 モジュール・テスト 657 件・設計文書 56 件。',
+    metrics: [
+      { v: '6', l: 'processes' },
+      { v: '657', l: 'tests' },
+      { v: '56', l: 'design docs' },
+    ],
+    chips: ['Python', 'Rust', 'Kotlin', 'TypeScript', 'gRPC', 'Docker'],
+    figure: true,
+  },
+  {
+    no: '03',
+    id: 'robotarm',
+    name: 'robotarm',
+    kind: 'Hardware',
+    repo: 'https://github.com/Kohaku912/robotarm',
+    summary: 'LiDAR で部屋の中の物を見つけ、把持して運ぶ 6 軸アーム。設計値から図面・モデル・URDF を生成する。',
+    problem: 'LiDAR で部屋の中の物を見つけ、把持して運ぶ 6 軸アームを設計する。',
+    did: 'FreeCAD で完全パラメトリックに設計し、単一のパラメータ表から STL・URDF・2D 図面を生成する仕組みを作った。',
+    result: '設計値と生成物が一致することを 6 項目の自動検証で確認。パラメータ 1 か所の変更が図面・モデル・URDF に同時に反映される。',
+    metrics: [
+      { v: '6', l: 'axes' },
+      { v: '6', l: 'checks' },
+      { v: '1', l: 'param table' },
+    ],
+    chips: ['Python', 'FreeCAD', 'URDF', 'PyBullet'],
+    figure: false,
+  },
+];
+
+const also = [
+  { name: 'まなとも', desc: '各教科の AI が会話の中で問題を出す学習アプリ。第6回 学力向上アプリコンテスト 優秀賞。', tag: 'React / Gemini', href: 'https://ai-friend-theta.vercel.app/' },
+  { name: 'RealNote', desc: '何度でも引き裂ける付箋ホワイトボード。ZEN Study 動くWebページコンテスト 2025 夏 優秀賞。', tag: 'HTML / JS', href: 'https://github.com/Kohaku912/RealNote' },
+  { name: 'ratelimit', desc: '依存ライブラリなし・約 120 行のトークンバケット方式レートリミッタ。17 ケース / 70 チェック。', tag: 'C17 / CMake', href: 'https://github.com/Kohaku912/ratelimit' },
+  { name: 'earthquake_notify', desc: 'P2PQuake を監視し、Talk へ一斉通知する Nextcloud アプリ。', tag: 'PHP / JS', href: 'https://github.com/Kohaku912/earthquake_notify' },
+  { name: 'JARVIS', desc: 'ウェイクワード検出と生成 AI を組み合わせた音声アシスタント。', tag: 'Kotlin', href: 'https://github.com/Kohaku912/JARVIS' },
+  { name: 'MyMuseum', desc: 'ブラウザで歩き回れる 3D ミュージアム。WebGL を直接実装。', tag: 'WebGL', href: 'https://github.com/Kohaku912/MyMuseum' },
+];
+
+const skills = [
+  { area: 'バックエンド', body: 'FastAPI / SQLAlchemy / Pydantic / REST / JWT / pytest', projects: 'TaskFlow API, AEGIS' },
+  { area: '低レイヤ', body: 'C17 / CMake / ctest / ASan / UBSan / valgrind', projects: 'ratelimit' },
+  { area: '分散・連携', body: 'gRPC / マルチプロセス / ポリシーエンジン', projects: 'AEGIS' },
+  { area: 'フロントエンド', body: 'TypeScript / JavaScript / React / WebGL', projects: 'AEGIS, RealNote' },
+  { area: 'モバイル', body: 'Kotlin / Java / Android', projects: 'Timer, JARVIS' },
+  { area: 'インフラ', body: 'Docker / GitHub Actions / Linux', projects: 'TaskFlow API, AEGIS' },
+  { area: 'ハードウェア', body: 'LiDAR / FreeCAD / URDF / PyBullet', projects: 'robotarm' },
+];
+
+const experience = [
+  {
+    when: '2026',
+    title: '業務委託 · 約1か月',
+    body: '求人サイトの改修を PHP / Laravel でフルスタックに担当。要件の受け取りから実装・確認・納品まで。',
+  },
+  {
+    when: '2025',
+    title: 'インターン · 約2週間',
+    body: 'Unity で 3D 見学アプリの開発。機能実装とバグ修正を担当。',
+  },
+];
+
+const awards = [
+  { when: '2025.10', title: '第6回 学力向上アプリコンテスト 優秀賞', work: 'まなとも', href: 'https://www.gakuryokuup.com/受賞作品' },
+  { when: '2025.10', title: 'ZEN Study 動くWebページコンテスト 2025 夏 優秀賞', work: 'RealNote / 角川ドワンゴ学園部門', href: 'https://progedu.github.io/webappcontest/2025/summer/result/index.html' },
+  { when: '2025.09', title: '基本情報技術者試験 合格', work: '', href: '' },
+  { when: '2025.08', title: 'AtCoder 水色（Rating 1249）', work: '2025年3月の茶色から約5か月', href: 'https://atcoder.jp/users/tatuki912' },
+  { when: '2025.03', title: 'ZEN Study 動くWebアプリコンテスト 2024 冬 ラムダ技術部特別賞', work: 'SpeedyFingers', href: 'https://progedu.github.io/webappcontest/2024/winter/entry/result.html' },
+  { when: '2026.09', title: '普通自動車第一種運転免許（AT限定）', work: '', href: '' },
+];
+
+const jsonld = {
+  '@context': 'https://schema.org',
+  '@type': 'ProfilePage',
+  mainEntity: {
+    '@type': 'Person',
+    name: 'Kohaku',
+    alternateName: '琥珀',
+    url: 'https://kohaku912.github.io/portfolio/',
+    sameAs: ['https://github.com/Kohaku912', 'https://atcoder.jp/users/tatuki912'],
+    knowsAbout: ['Python', 'C', 'TypeScript', 'Kotlin', 'gRPC', 'Docker', 'LiDAR'],
+  },
+};
+---
+
+<Base
+  title="Kohaku — Backend / Systems / Hardware"
+  description="サーバーサイド、低レイヤ、ハードウェア制御。設計・実装・テストを自分で書くエンジニアのポートフォリオ。FastAPI、C17、gRPC、LiDAR。"
+>
+  <div class="shell">
+    <Rail />
+
+    <main class="main" id="main">
+      <section id="top" class="hero">
+        <p class="eyebrow">Backend · Systems · Hardware</p>
+        <h1>Kohaku <span class="jp">琥珀</span></h1>
+        <p class="lede">
+          サーバーサイドからハードウェア制御まで、<strong>設計・実装・テストを自分で書く</strong>エンジニア。
+          6 プロセスの分散構成、C17 の低レイヤ、LiDAR のロボットアームを、同じやり方で作っています。
+        </p>
+        <div class="actions">
+          <a class="btn primary" href="#works">作品を見る</a>
+          <a class="btn" href="https://github.com/Kohaku912" target="_blank" rel="noopener">GitHub ↗</a>
+          <a class="btn" href="#contact">連絡</a>
+        </div>
+        <dl class="stats">
+          <div><dt>6</dt><dd>processes</dd></div>
+          <div><dt>657</dt><dd>tests</dd></div>
+          <div><dt>97%</dt><dd>coverage</dd></div>
+          <div><dt>0</dt><dd>runtime deps</dd></div>
+        </dl>
+      </section>
+
+      <section id="works" class="section">
+        <header class="sec-head">
+          <span class="sec-no">01</span>
+          <h2>作品</h2>
+          <p class="sec-lead">「何を作れるか」を示す 3 件。課題 → やったこと → 結果の順で書いています。</p>
+        </header>
+
+        {works.map((w) => (
+          <article class="work" id={`work-${w.id}`}>
+            <div class="work-top">
+              <span class="work-no">{w.no}</span>
+              <h3>{w.name}</h3>
+              <span class="work-kind">{w.kind}</span>
+              <a class="work-repo" href={w.repo} target="_blank" rel="noopener">Repository ↗</a>
+            </div>
+
+            <div class={`work-body${w.figure ? ' with-figure' : ''}`}>
+              <div>
+                <p class="work-summary">{w.summary}</p>
+                <dl class="spec">
+                  <div><dt>課題</dt><dd>{w.problem}</dd></div>
+                  <div><dt>やったこと</dt><dd>{w.did}</dd></div>
+                  <div><dt>結果</dt><dd>{w.result}</dd></div>
+                </dl>
+                <ul class="metrics">
+                  {w.metrics.map((m) => <li><b>{m.v}</b><span>{m.l}</span></li>)}
+                </ul>
+                <ul class="chips">
+                  {w.chips.map((c) => <li>{c}</li>)}
+                </ul>
+              </div>
+              {w.figure && <AegisDiagram />}
+            </div>
+          </article>
+        ))}
+
+        <div class="also">
+          <h3>その他</h3>
+          <ul class="also-list">
+            {also.map((a) => (
+              <li>
+                <a href={a.href} target="_blank" rel="noopener">
+                  <strong>{a.name}</strong>
+                  <p>{a.desc}</p>
+                  <span class="tag">{a.tag}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section id="skills" class="section">
+        <header class="sec-head">
+          <span class="sec-no">02</span>
+          <h2>スキル</h2>
+          <p class="sec-lead">使った言語と、それをどこで使ったか。学習中のものは含めていません。</p>
+        </header>
+
+        <table class="skill-table">
+          <thead>
+            <tr><th scope="col">領域</th><th scope="col">内容</th><th scope="col">主な作品</th></tr>
+          </thead>
+          <tbody>
+            {skills.map((s) => (
+              <tr>
+                <th scope="row">{s.area}</th>
+                <td>{s.body}</td>
+                <td class="projects">{s.projects}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </section>
+
+      <section id="experience" class="section">
+        <header class="sec-head">
+          <span class="sec-no">03</span>
+          <h2>経験</h2>
+          <p class="sec-lead">実務として納品したもの。企業名は選考時に開示します。</p>
+        </header>
+
+        <ol class="timeline">
+          {experience.map((e) => (
+            <li>
+              <span class="when">{e.when}</span>
+              <h3>{e.title}</h3>
+              <p>{e.body}</p>
+            </li>
+          ))}
+        </ol>
+        <p class="note">担当工程・使用技術・成果の詳細は、必要に応じて個別に開示します。</p>
+      </section>
+
+      <section id="awards" class="section">
+        <header class="sec-head">
+          <span class="sec-no">04</span>
+          <h2>受賞・資格</h2>
+        </header>
+
+        <ol class="awards">
+          {awards.map((a) => (
+            <li>
+              <span class="when">{a.when}</span>
+              <div>
+                <h3>{a.title}</h3>
+                {a.work && <p>{a.work}</p>}
+              </div>
+              {a.href ? <a href={a.href} target="_blank" rel="noopener">詳細 ↗</a> : <span />}
+            </li>
+          ))}
+        </ol>
+      </section>
+
+      <section id="contact" class="section">
+        <header class="sec-head">
+          <span class="sec-no">05</span>
+          <h2>連絡</h2>
+          <p class="sec-lead">仕事の相談・応募の連絡は、GitHub からお願いします。</p>
+        </header>
+
+        <div class="contact-links">
+          <a href="https://github.com/Kohaku912" target="_blank" rel="noopener">
+            <span><strong>GitHub</strong><small>github.com/Kohaku912</small></span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+          <a href="https://atcoder.jp/users/tatuki912" target="_blank" rel="noopener">
+            <span><strong>AtCoder</strong><small>atcoder.jp/users/tatuki912</small></span>
+            <span class="go" aria-hidden="true">↗</span>
+          </a>
+        </div>
+        <p class="contact-note">メールアドレスは、応募・面談の連絡をいただいた際に個別にお伝えします。</p>
+      </section>
+
+      <footer class="foot">
+        <span>© 2026 Kohaku</span>
+        <span>Built with Astro · Static on GitHub Pages</span>
+        <a href="https://github.com/Kohaku912/portfolio" target="_blank" rel="noopener">Source ↗</a>
+      </footer>
+    </main>
+  </div>
+
+  <script type="application/ld+json" is:inline set:html={JSON.stringify(jsonld)} />
+
+  <script>
+    const root = document.documentElement;
+    const btn = document.querySelector('[data-theme-toggle]');
+    const mq = window.matchMedia('(prefers-color-scheme: dark)');
+    const current = () => root.dataset.theme || (mq.matches ? 'dark' : 'light');
+    const update = () => {
+      const dark = current() === 'dark';
+      if (btn) {
+        btn.setAttribute('aria-pressed', String(dark));
+        btn.setAttribute('aria-label', dark ? 'ライトテーマに切り替える' : 'ダークテーマに切り替える');
+      }
+    };
+    if (btn) {
+      btn.addEventListener('click', () => {
+        root.dataset.theme = current() === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch (_) {}
+        update();
+      });
+    }
+    mq.addEventListener('change', update);
+    update();
+
+    const links = Array.from(document.querySelectorAll('[data-nav]'));
+    const map = new Map(links.map((a) => [a.dataset.nav, a]));
+    const sections = Array.from(document.querySelectorAll('main section[id]'));
+    if ('IntersectionObserver' in window && sections.length) {
+      const io = new IntersectionObserver((entries) => {
+        for (const e of entries) {
+          if (!e.isIntersecting) continue;
+          links.forEach((a) => a.removeAttribute('aria-current'));
+          const link = map.get(e.target.id);
+          if (link) link.setAttribute('aria-current', 'true');
+        }
+      }, { rootMargin: '-40% 0px -55% 0px', threshold: 0 });
+      sections.forEach((s) => io.observe(s));
+    }
+  </script>
+</Base>
