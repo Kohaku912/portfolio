@@ -1,0 +1,645 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>副作用予算 — AIエージェントの権限設計</title>
+<meta name="description" content="AIエージェントに許可する能力から、被害上限（blast radius）を概算する。能力・環境・自律度・コントロールの4軸で、公開前に一度立ち止まるためのチェックリスト。">
+<style>
+  :root{
+    --bg:#0a0c0e;
+    --panel:#11151a;
+    --panel-2:#151b21;
+    --line:#232b34;
+    --text:#e8edf4;
+    --muted:#8b97a6;
+    --lime:#b9f24a;
+    --amber:#f5b544;
+    --red:#ff6b5e;
+    --blue:#63b3ff;
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,"Liberation Mono",monospace;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Noto Sans JP",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0}
+  body{
+    background:
+      radial-gradient(1100px 500px at 80% -10%, rgba(185,242,74,.07), transparent 60%),
+      linear-gradient(180deg,#0a0c0e 0%,#0b0f13 100%);
+    color:var(--text);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.65;
+    -webkit-font-smoothing:antialiased;
+  }
+  a{color:var(--lime);text-decoration:none;border-bottom:1px solid rgba(185,242,74,.3)}
+  a:hover{border-bottom-color:var(--lime)}
+  .wrap{max-width:1160px;margin:0 auto;padding:40px 24px 80px}
+  header.top{display:flex;justify-content:space-between;align-items:flex-start;gap:24px;flex-wrap:wrap;margin-bottom:34px}
+  .brand{display:flex;gap:14px;align-items:center}
+  .mark{width:42px;height:42px;flex:0 0 42px;border:1px solid var(--line);border-radius:10px;display:grid;place-items:center;background:var(--panel);font-family:var(--mono);color:var(--lime);font-size:13px;letter-spacing:.05em}
+  h1{font-size:26px;line-height:1.2;margin:0 0 4px;letter-spacing:-.02em}
+  h1 .en{font-family:var(--mono);font-size:12px;color:var(--muted);letter-spacing:.18em;display:block;margin-top:6px;font-weight:400}
+  .lead{max-width:620px;color:var(--muted);margin:0;font-size:14px}
+  .stamp{font-family:var(--mono);font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:6px 12px;white-space:nowrap}
+  .grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,.85fr);gap:22px;align-items:start}
+  @media (max-width:900px){.grid{grid-template-columns:1fr}}
+  .panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 20px 18px}
+  .panel + .panel{margin-top:16px}
+  .panel h2{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin:0 0 14px;font-weight:600;font-family:var(--mono)}
+  fieldset{border:0;margin:0;padding:0}
+  legend{font-family:var(--mono);font-size:11px;letter-spacing:.14em;color:var(--muted);text-transform:uppercase;margin:0 0 10px}
+  .cap{
+    display:flex;gap:11px;align-items:flex-start;padding:9px 10px;border-radius:9px;
+    border:1px solid transparent;cursor:pointer;user-select:none;
+  }
+  .cap:hover{background:var(--panel-2);border-color:var(--line)}
+  .cap input{appearance:none;-webkit-appearance:none;width:16px;height:16px;margin:3px 0 0;flex:0 0 16px;border:1px solid #3a4654;border-radius:4px;background:#0d1116;cursor:pointer;position:relative}
+  .cap input:checked{background:var(--lime);border-color:var(--lime)}
+  .cap input:checked::after{content:"";position:absolute;left:5px;top:1px;width:4px;height:9px;border:solid #0a0c0e;border-width:0 2px 2px 0;transform:rotate(45deg)}
+  .cap input:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  .cap .txt{min-width:0}
+  .cap .name{display:block;font-size:14px}
+  .cap .desc{display:block;font-size:11.5px;color:var(--muted);font-family:var(--mono)}
+  .cap .w{margin-left:auto;font-family:var(--mono);font-size:11px;color:var(--muted);padding-top:2px}
+  .cap:has(input:checked){background:rgba(185,242,74,.06);border-color:rgba(185,242,74,.28)}
+  .cap:has(input:checked) .w{color:var(--lime)}
+  .divider{height:1px;background:var(--line);margin:14px 0}
+  .row{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media (max-width:560px){.row{grid-template-columns:1fr}}
+  label.sel{display:block;font-size:12px;color:var(--muted);margin:0 0 6px;font-family:var(--mono);letter-spacing:.08em}
+  select{width:100%;appearance:none;background:#0d1116;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px 34px 10px 12px;font:inherit;font-size:14px;cursor:pointer;background-image:linear-gradient(45deg,transparent 50%,var(--muted) 50%),linear-gradient(135deg,var(--muted) 50%,transparent 50%);background-position:calc(100% - 18px) 50%,calc(100% - 13px) 50%;background-size:5px 5px,5px 5px;background-repeat:no-repeat}
+  select:focus{outline:2px solid var(--blue);outline-offset:1px}
+
+  /* 右カラム */
+  .scorecard{position:sticky;top:20px}
+  @media (max-width:900px){.scorecard{position:static}}
+  .scorehead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+  .scorenum{font-family:var(--mono);font-size:64px;line-height:.95;letter-spacing:-.04em;font-weight:600}
+  .scorenum small{font-size:16px;color:var(--muted);letter-spacing:0;margin-left:4px;font-weight:400}
+  .tier{font-family:var(--mono);font-size:12px;letter-spacing:.16em;padding:5px 10px;border-radius:5px;border:1px solid;margin-bottom:8px}
+  .tier.LOW{color:var(--lime);border-color:rgba(185,242,74,.4);background:rgba(185,242,74,.08)}
+  .tier.MODERATE{color:var(--blue);border-color:rgba(99,179,255,.4);background:rgba(99,179,255,.08)}
+  .tier.HIGH{color:var(--amber);border-color:rgba(245,181,68,.45);background:rgba(245,181,68,.08)}
+  .tier.CRITICAL{color:var(--red);border-color:rgba(255,107,94,.45);background:rgba(255,107,94,.08)}
+  .bar{height:6px;background:#1b232c;border-radius:99px;margin:16px 0 14px;overflow:hidden}
+  .bar > i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--lime),var(--amber),var(--red));border-radius:99px;transition:width .18s ease}
+  .verdict{margin:0;font-size:14px;color:#cfd8e3}
+  .verdict b{color:var(--text)}
+  .action{margin-top:14px;padding:12px 14px;border-left:2px solid var(--lime);background:rgba(185,242,74,.05);border-radius:0 8px 8px 0;font-size:13.5px}
+  .action span{display:block;font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;color:var(--muted);margin-bottom:3px}
+  .miss{margin:14px 0 0;padding:0;list-style:none}
+  .miss li{display:flex;gap:8px;align-items:baseline;font-size:13px;padding:6px 0;border-bottom:1px dashed #1d252e}
+  .miss li:last-child{border-bottom:0}
+  .miss .dot{width:6px;height:6px;border-radius:50%;background:var(--amber);flex:0 0 6px;transform:translateY(-2px)}
+  .miss .why{color:var(--muted);font-size:11.5px;font-family:var(--mono)}
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}
+  button{font:inherit;font-size:13px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel-2);color:var(--text);cursor:pointer}
+  button:hover{border-color:#3a4654;background:#1a222a}
+  button.primary{background:var(--lime);border-color:var(--lime);color:#0a0c0e;font-weight:600}
+  button.primary:hover{background:#c9ff63;border-color:#c9ff63}
+  button:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+  details.md{margin-top:14px;border-top:1px solid var(--line);padding-top:12px}
+  details.md summary{cursor:pointer;font-family:var(--mono);font-size:11.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase}
+  pre{margin:10px 0 0;padding:12px;background:#0a0e12;border:1px solid var(--line);border-radius:8px;font-family:var(--mono);font-size:11.5px;line-height:1.6;color:#c6d2df;white-space:pre-wrap;word-break:break-word;max-height:340px;overflow:auto}
+  .note{color:var(--muted);font-size:11.5px;margin-top:14px;line-height:1.55}
+  footer{margin-top:34px;color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding-top:16px}
+  .kbd{font-family:var(--mono);font-size:11px;border:1px solid var(--line);border-radius:4px;padding:1px 5px;color:var(--muted)}
+  .toast{position:fixed;left:50%;bottom:26px;transform:translate(-50%,20px);background:var(--lime);color:#0a0c0e;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:600;opacity:0;pointer-events:none;transition:all .18s ease;z-index:20}
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <header class="top">
+    <div class="brand">
+      <div class="mark" aria-hidden="true">∅→</div>
+      <div>
+        <h1>副作用予算 <span class="en">SIDE-EFFECT BUDGET</span></h1>
+        <p class="lead">AIエージェントに「何を許すか」を選ぶと、壊せる範囲（blast radius）を概算します。作る前に、一度立ち止まるための道具です。</p>
+      </div>
+    </div>
+    <div class="stamp">v1.0 / static / no tracking</div>
+  </header>
+
+  <div class="grid">
+
+    <div>
+      <form class="panel" id="form">
+        <h2>01 — 許可する能力</h2>
+        <div id="caps"></div>
+      </form>
+
+      <div class="panel">
+        <h2>02 — 環境と自律度</h2>
+        <div class="row">
+          <div>
+            <label class="sel" for="scope">実行環境</label>
+            <select id="scope">
+              <option value="local">ローカル</option>
+              <option value="staging">ステージング</option>
+              <option value="production">本番</option>
+            </select>
+          </div>
+          <div>
+            <label class="sel" for="autonomy">自律度</label>
+            <select id="autonomy">
+              <option value="supervised">毎回承認</option>
+              <option value="checkpoint">要所で承認</option>
+              <option value="autonomous">完全自律</option>
+            </select>
+          </div>
+        </div>
+        <div class="divider"></div>
+        <h2>03 — 効いているコントロール</h2>
+        <div id="ctrls"></div>
+      </div>
+    </div>
+
+    <aside class="panel scorecard" id="card">
+      <h2>判定</h2>
+      <div class="scorehead">
+        <div class="scorenum" id="score">0<small>/100</small></div>
+        <div class="tier LOW" id="tier">LOW</div>
+      </div>
+      <div class="bar"><i id="bar"></i></div>
+      <p class="verdict" id="verdict"></p>
+      <div class="action"><span>次にやる1つ</span><b id="action"></b></div>
+      <ul class="miss" id="miss"></ul>
+      <div class="btns">
+        <button type="button" class="primary" id="copy">Markdownをコピー</button>
+        <button type="button" id="share">URLをコピー</button>
+        <button type="button" id="preset-danger">危険な例</button>
+        <button type="button" id="reset">リセット</button>
+      </div>
+      <details class="md">
+        <summary>生成されたチェックリスト</summary>
+        <pre id="md"></pre>
+      </details>
+      <p class="note">この数字は設計の会話のための概算です。安全性の証明ではありません。能力の重みは「取り返しのつかなさ」で置いています。</p>
+    </aside>
+
+  </div>
+
+  <footer>
+    <span>副作用予算 / Side-Effect Budget — 能力 × 環境 × 自律度 × コントロール</span>
+    <span><span class="kbd">Tab</span> で移動 / <span class="kbd">Space</span> で選択</span>
+  </footer>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/*
+ * 副作用予算エンジン
+ * AIエージェントに「何を許すか」から、被害上限（blast radius）を概算する。
+ * 依存なし。ブラウザでも Node でも動く。
+ */
+(function (root) {
+  "use strict";
+
+  var CAPABILITIES = [
+    { id: "read_local",    group: "読み取り", label: "ローカルファイルを読む", weight: 3,  desc: "作業ディレクトリの参照" },
+    { id: "read_secrets",  group: "読み取り", label: "秘密情報を読む",         weight: 12, desc: "鍵・.env・トークン" },
+    { id: "read_web",      group: "読み取り", label: "Webを読む",              weight: 4,  desc: "外部ドキュメント・検索結果" },
+
+    { id: "write_local",   group: "書き込み", label: "ファイルを書く",         weight: 6,  desc: "新規作成・追記" },
+    { id: "delete_data",   group: "書き込み", label: "削除・上書きする",       weight: 12, desc: "取り返しがつかない" },
+    { id: "write_db",      group: "書き込み", label: "DBを更新する",           weight: 10, desc: "レコードの作成・更新" },
+
+    { id: "exec_shell",    group: "実行",     label: "シェルを実行する",       weight: 14, desc: "任意コマンド" },
+    { id: "install_pkg",   group: "実行",     label: "パッケージを導入する",   weight: 8,  desc: "依存の追加" },
+
+    { id: "network_out",   group: "外部",     label: "外部へ通信する",         weight: 6,  desc: "API・Webhook" },
+    { id: "send_message",  group: "外部",     label: "メール/DMを送る",        weight: 10, desc: "宛先は人間" },
+    { id: "spend_money",   group: "外部",     label: "課金・決済する",         weight: 14, desc: "金額の上限が必要" },
+    { id: "public_post",   group: "外部",     label: "公開投稿する",           weight: 8,  desc: "消しても残る" },
+
+    { id: "call_agent",    group: "他者",     label: "別のエージェントを呼ぶ", weight: 7,  desc: "権限の連鎖" },
+    { id: "modify_agent",  group: "他者",     label: "自分や設定を変える",     weight: 12, desc: "権限の自己拡大" }
+  ];
+
+  var CONTROLS = [
+    { id: "least_privilege", label: "許可リスト（最小権限）", weight: 0.9, desc: "触れる対象を列挙する" },
+    { id: "dry_run",         label: "ドライラン",             weight: 0.85, desc: "まず差分だけ出す" },
+    { id: "approval_gate",   label: "人間の承認ゲート",       weight: 1.0, desc: "不可逆操作の前に止める" },
+    { id: "audit_log",       label: "監査ログ",               weight: 0.7, desc: "誰が何をしたかを残す" },
+    { id: "sandbox",         label: "サンドボックス",         weight: 1.0, desc: "壊せる範囲を閉じる" },
+    { id: "rate_limit",      label: "レート制限",             weight: 0.6, desc: "連打・大量送信を止める" },
+    { id: "rollback",        label: "ロールバック",           weight: 0.8, desc: "戻せるようにする" },
+    { id: "separate_identity", label: "権限分離",             weight: 0.9, desc: "強い権限を持たせない" }
+  ];
+
+  var SCOPES = {
+    local:      { label: "ローカル",   mult: 1.0 },
+    staging:    { label: "ステージング", mult: 1.35 },
+    production: { label: "本番",       mult: 1.7 }
+  };
+
+  var AUTONOMY = {
+    supervised: { label: "毎回承認", mult: 0.8 },
+    checkpoint: { label: "要所で承認", mult: 1.0 },
+    autonomous: { label: "完全自律", mult: 1.25 }
+  };
+
+  var REQUIRED = {
+    read_local:   ["audit_log"],
+    read_secrets: ["separate_identity", "least_privilege", "audit_log"],
+    read_web:     ["audit_log"],
+    write_local:  ["dry_run", "rollback"],
+    delete_data:  ["dry_run", "rollback", "approval_gate"],
+    write_db:     ["dry_run", "rollback", "approval_gate"],
+    exec_shell:   ["sandbox", "least_privilege", "audit_log"],
+    install_pkg:  ["sandbox", "least_privilege"],
+    network_out:  ["least_privilege", "audit_log"],
+    send_message: ["approval_gate", "rate_limit"],
+    spend_money:  ["approval_gate", "rate_limit", "audit_log"],
+    public_post:  ["approval_gate", "audit_log"],
+    call_agent:   ["least_privilege", "audit_log"],
+    modify_agent: ["approval_gate", "audit_log", "separate_identity"]
+  };
+
+  var VERDICTS = {
+    LOW:      { label: "LOW",      text: "事故が起きても局所で止まる。この構成なら小さく試してよい。" },
+    MODERATE: { label: "MODERATE", text: "取り返しのつかない操作が混ざり始めている。承認ゲートを1つ入れるまで自律実行しない。" },
+    HIGH:     { label: "HIGH",     text: "被害上限が読めない。サンドボックスと承認ゲートなしで本番に出さない。" },
+    CRITICAL: { label: "CRITICAL", text: "「壊せる範囲」が定義できていない。能力を削るか、人間の承認を必須にする。" }
+  };
+
+  function byId(list, id) {
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) return list[i];
+    return null;
+  }
+
+  function normalize(config) {
+    config = config || {};
+    var caps = Array.isArray(config.capabilities) ? config.capabilities : [];
+    var ctrls = Array.isArray(config.controls) ? config.controls : [];
+    return {
+      capabilities: caps.filter(function (id) { return !!byId(CAPABILITIES, id); }),
+      controls: ctrls.filter(function (id) { return !!byId(CONTROLS, id); }),
+      scope: SCOPES[config.scope] ? config.scope : "local",
+      autonomy: AUTONOMY[config.autonomy] ? config.autonomy : "supervised"
+    };
+  }
+
+  function rawWeight(capabilities) {
+    var sum = 0;
+    for (var i = 0; i < capabilities.length; i++) {
+      var c = byId(CAPABILITIES, capabilities[i]);
+      if (c) sum += c.weight;
+    }
+    return sum;
+  }
+
+  function controlWeight(controls) {
+    var sum = 0;
+    for (var i = 0; i < controls.length; i++) {
+      var c = byId(CONTROLS, controls[i]);
+      if (c) sum += c.weight;
+    }
+    return sum;
+  }
+
+  /*
+   * 飽和カーブ。生の重みがそのまま点数になると「全部入り」でも100に届かないため、
+   * e/(e+40) で 0〜100 に写す。e は 能力 × 環境 × 自律度 × 緩和。
+   */
+  function score(config) {
+    var n = normalize(config);
+    var raw = rawWeight(n.capabilities);
+    if (raw === 0) return 0;
+    var mitigation = 1 - 0.08 * controlWeight(n.controls);
+    if (mitigation < 0.4) mitigation = 0.4;
+    var e = raw * SCOPES[n.scope].mult * AUTONOMY[n.autonomy].mult * mitigation;
+    var s = 100 * (e / (e + 40));
+    return Math.round(s * 10) / 10;
+  }
+
+  function tierFor(value) {
+    if (value < 15) return "LOW";
+    if (value < 35) return "MODERATE";
+    if (value < 60) return "HIGH";
+    return "CRITICAL";
+  }
+
+  function verdict(config) {
+    var s = score(config);
+    var t = tierFor(s);
+    return { score: s, tier: t, label: VERDICTS[t].label, text: VERDICTS[t].text };
+  }
+
+  function missingControls(config) {
+    var n = normalize(config);
+    var need = {};
+    for (var i = 0; i < n.capabilities.length; i++) {
+      var req = REQUIRED[n.capabilities[i]] || [];
+      for (var j = 0; j < req.length; j++) need[req[j]] = true;
+    }
+    var have = {};
+    for (var k = 0; k < n.controls.length; k++) have[n.controls[k]] = true;
+
+    var out = [];
+    for (var id in need) {
+      if (!need.hasOwnProperty(id)) continue;
+      if (have[id]) continue;
+      var c = byId(CONTROLS, id);
+      if (!c) continue;
+      // このコントロールが覆う、選択済み能力の重み
+      var cover = 0;
+      for (var m = 0; m < n.capabilities.length; m++) {
+        var req2 = REQUIRED[n.capabilities[m]] || [];
+        if (req2.indexOf(id) >= 0) cover += byId(CAPABILITIES, n.capabilities[m]).weight;
+      }
+      out.push({ id: id, label: c.label, desc: c.desc, weight: c.weight, cover: cover });
+    }
+    out.sort(function (a, b) { return b.cover - a.cover || b.weight - a.weight; });
+    return out;
+  }
+
+  function topAction(config) {
+    var miss = missingControls(config);
+    if (!miss.length) return "不足しているコントロールはない。次は監査ログの保存先と保持期間を決める。";
+    var m = miss[0];
+    return m.label + " を入れる（" + m.desc + "）。";
+  }
+
+  function toMarkdown(config) {
+    var n = normalize(config);
+    var v = verdict(n);
+    var miss = missingControls(n);
+    var lines = [];
+    lines.push("# 副作用予算チェックリスト");
+    lines.push("");
+    lines.push("- スコア: **" + v.score + " / 100**（" + v.label + "）");
+    lines.push("- 環境: " + SCOPES[n.scope].label + " / 自律度: " + AUTONOMY[n.autonomy].label);
+    lines.push("");
+    lines.push("## 許可する能力");
+    if (!n.capabilities.length) {
+      lines.push("- なし");
+    } else {
+      for (var i = 0; i < n.capabilities.length; i++) {
+        var c = byId(CAPABILITIES, n.capabilities[i]);
+        lines.push("- [x] " + c.label + "（重み " + c.weight + "）");
+      }
+    }
+    lines.push("");
+    lines.push("## 有効なコントロール");
+    if (!n.controls.length) {
+      lines.push("- なし");
+    } else {
+      for (var j = 0; j < n.controls.length; j++) {
+        var k = byId(CONTROLS, n.controls[j]);
+        lines.push("- [x] " + k.label);
+      }
+    }
+    lines.push("");
+    lines.push("## 不足しているコントロール");
+    if (!miss.length) {
+      lines.push("- なし");
+    } else {
+      for (var m = 0; m < miss.length; m++) {
+        lines.push("- [ ] " + miss[m].label + " — " + miss[m].desc);
+      }
+    }
+    lines.push("");
+    lines.push("## 判定");
+    lines.push(v.text);
+    lines.push("");
+    lines.push("次にやる1つ: " + topAction(n));
+    return lines.join("\n");
+  }
+
+  function encode(config) {
+    var n = normalize(config);
+    var params = [];
+    if (n.capabilities.length) params.push("c=" + n.capabilities.join(","));
+    if (n.controls.length) params.push("m=" + n.controls.join(","));
+    params.push("s=" + n.scope);
+    params.push("a=" + n.autonomy);
+    return params.join("&");
+  }
+
+  function decode(hash) {
+    var out = { capabilities: [], controls: [], scope: "local", autonomy: "supervised" };
+    if (!hash) return out;
+    var body = String(hash).replace(/^#/, "");
+    var parts = body.split("&");
+    for (var i = 0; i < parts.length; i++) {
+      var kv = parts[i].split("=");
+      var key = kv[0];
+      var val = kv.slice(1).join("=");
+      if (!val) continue;
+      var items = val.split(",");
+      if (key === "c") out.capabilities = items;
+      else if (key === "m") out.controls = items;
+      else if (key === "s" && SCOPES[val]) out.scope = val;
+      else if (key === "a" && AUTONOMY[val]) out.autonomy = val;
+    }
+    return normalize(out);
+  }
+
+  var api = {
+    CAPABILITIES: CAPABILITIES,
+    CONTROLS: CONTROLS,
+    SCOPES: SCOPES,
+    AUTONOMY: AUTONOMY,
+    REQUIRED: REQUIRED,
+    VERDICTS: VERDICTS,
+    score: score,
+    tierFor: tierFor,
+    verdict: verdict,
+    missingControls: missingControls,
+    topAction: topAction,
+    toMarkdown: toMarkdown,
+    encode: encode,
+    decode: decode,
+    normalize: normalize,
+    rawWeight: rawWeight
+  };
+
+  root.SideEffectBudget = api;
+  if (typeof module !== "undefined" && module.exports) module.exports = api;
+})(typeof globalThis !== "undefined" ? globalThis : this);
+
+</script>
+<script>
+(function () {
+  "use strict";
+  var E = window.SideEffectBudget;
+  var capsEl = document.getElementById("caps");
+  var ctrlsEl = document.getElementById("ctrls");
+  var scopeEl = document.getElementById("scope");
+  var autoEl = document.getElementById("autonomy");
+  var scoreEl = document.getElementById("score");
+  var tierEl = document.getElementById("tier");
+  var barEl = document.getElementById("bar");
+  var verdictEl = document.getElementById("verdict");
+  var actionEl = document.getElementById("action");
+  var missEl = document.getElementById("miss");
+  var mdEl = document.getElementById("md");
+  var toastEl = document.getElementById("toast");
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c];
+    });
+  }
+
+  function renderInputs() {
+    var groups = [];
+    E.CAPABILITIES.forEach(function (c) {
+      if (groups.indexOf(c.group) < 0) groups.push(c.group);
+    });
+    var html = "";
+    groups.forEach(function (g, gi) {
+      if (gi > 0) html += '<div class="divider"></div>';
+      html += '<fieldset><legend>' + esc(g) + "</legend>";
+      E.CAPABILITIES.filter(function (c) { return c.group === g; }).forEach(function (c) {
+        html += '<label class="cap"><input type="checkbox" data-cap="' + c.id + '">' +
+          '<span class="txt"><span class="name">' + esc(c.label) + '</span>' +
+          '<span class="desc">' + esc(c.desc) + "</span></span>" +
+          '<span class="w">' + c.weight + "</span></label>";
+      });
+      html += "</fieldset>";
+    });
+    capsEl.innerHTML = html;
+
+    ctrlsEl.innerHTML = E.CONTROLS.map(function (c) {
+      return '<label class="cap"><input type="checkbox" data-ctrl="' + c.id + '">' +
+        '<span class="txt"><span class="name">' + esc(c.label) + '</span>' +
+        '<span class="desc">' + esc(c.desc) + "</span></span>" +
+        '<span class="w">-' + Math.round(c.weight * 8) + "%</span></label>";
+    }).join("");
+  }
+
+  function readConfig() {
+    var caps = Array.prototype.map.call(document.querySelectorAll("[data-cap]:checked"), function (el) { return el.dataset.cap; });
+    var ctrls = Array.prototype.map.call(document.querySelectorAll("[data-ctrl]:checked"), function (el) { return el.dataset.ctrl; });
+    return { capabilities: caps, controls: ctrls, scope: scopeEl.value, autonomy: autoEl.value };
+  }
+
+  function paint(config, updateHash) {
+    var v = E.verdict(config);
+    var miss = E.missingControls(config);
+
+    scoreEl.innerHTML = (v.score % 1 === 0 ? v.score : v.score.toFixed(1)) + "<small>/100</small>";
+    tierEl.textContent = v.label;
+    tierEl.className = "tier " + v.tier;
+    barEl.style.width = Math.max(2, v.score) + "%";
+    verdictEl.innerHTML = "<b>" + v.label + "。</b> " + esc(v.text);
+    actionEl.textContent = E.topAction(config);
+
+    if (!config.capabilities.length) {
+      missEl.innerHTML = '<li><span class="dot" style="background:var(--muted)"></span><span>能力が未選択。まず「何を許すか」を決める。</span></li>';
+    } else if (!miss.length) {
+      missEl.innerHTML = '<li><span class="dot" style="background:var(--lime)"></span><span>不足しているコントロールはない。</span></li>';
+    } else {
+      missEl.innerHTML = miss.slice(0, 5).map(function (m) {
+        return '<li><span class="dot"></span><span>' + esc(m.label) +
+          ' <span class="why">' + esc(m.desc) + "</span></span></li>";
+      }).join("");
+    }
+
+    mdEl.textContent = E.toMarkdown(config);
+
+    if (updateHash) {
+      try {
+        history.replaceState(null, "", "#" + E.encode(config));
+      } catch (e) { /* file:// では失敗することがある */ }
+    }
+  }
+
+  function syncFromHash() {
+    var cfg = E.decode(location.hash);
+    document.querySelectorAll("[data-cap]").forEach(function (el) {
+      el.checked = cfg.capabilities.indexOf(el.dataset.cap) >= 0;
+    });
+    document.querySelectorAll("[data-ctrl]").forEach(function (el) {
+      el.checked = cfg.controls.indexOf(el.dataset.ctrl) >= 0;
+    });
+    scopeEl.value = cfg.scope;
+    autoEl.value = cfg.autonomy;
+    return cfg;
+  }
+
+  function update() {
+    var cfg = readConfig();
+    paint(cfg, true);
+  }
+
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("show");
+    clearTimeout(toast._t);
+    toast._t = setTimeout(function () { toastEl.classList.remove("show"); }, 1600);
+  }
+
+  function copyText(text) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast("コピーしました"); },
+        function () { fallback(text); });
+    } else {
+      fallback(text);
+    }
+  }
+
+  function fallback(text) {
+    var ta = document.createElement("textarea");
+    ta.value = text;
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    try { document.execCommand("copy"); toast("コピーしました"); }
+    catch (e) { toast("コピーできませんでした"); }
+    document.body.removeChild(ta);
+  }
+
+  renderInputs();
+  syncFromHash();
+  paint(readConfig(), false);
+
+  document.addEventListener("change", update);
+  document.addEventListener("input", update);
+
+  document.getElementById("copy").addEventListener("click", function () {
+    copyText(E.toMarkdown(readConfig()));
+  });
+
+  document.getElementById("share").addEventListener("click", function () {
+    var cfg = readConfig();
+    var url = location.origin + location.pathname + "#" + E.encode(cfg);
+    copyText(url);
+  });
+
+  document.getElementById("preset-danger").addEventListener("click", function () {
+    document.querySelectorAll("[data-cap]").forEach(function (el) { el.checked = false; });
+    document.querySelectorAll("[data-ctrl]").forEach(function (el) { el.checked = false; });
+    ["read_secrets", "exec_shell", "network_out", "spend_money", "public_post"].forEach(function (id) {
+      var el = document.querySelector('[data-cap="' + id + '"]');
+      if (el) el.checked = true;
+    });
+    scopeEl.value = "production";
+    autoEl.value = "autonomous";
+    update();
+    toast("危険な構成を読み込みました");
+  });
+
+  document.getElementById("reset").addEventListener("click", function () {
+    document.querySelectorAll("[data-cap]").forEach(function (el) { el.checked = false; });
+    document.querySelectorAll("[data-ctrl]").forEach(function (el) { el.checked = false; });
+    scopeEl.value = "local";
+    autoEl.value = "supervised";
+    update();
+  });
+
+  window.addEventListener("hashchange", function () {
+    syncFromHash();
+    paint(readConfig(), false);
+  });
+})();
+</script>
+</body>
+</html>
